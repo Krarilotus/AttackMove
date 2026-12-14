@@ -7,3 +7,4 @@ tags.behavior: Davranış
 tags.bugfixes: Hata düzeltmeleri
 cat_unit_controls: Birlik kontrolleri
 cat_unit_orders: Birlik emirleri ve hedefleme
+alt_engines: Alt-click on your own siege engines also just moves (no manning or leaving them)

@@ -7,3 +7,4 @@ tags.behavior: Viselkedés
 tags.bugfixes: Hibajavítások
 cat_unit_controls: Egységirányítás
 cat_unit_orders: Egységparancsok és célpontok
+alt_engines: Alt-click on your own siege engines also just moves (no manning or leaving them)

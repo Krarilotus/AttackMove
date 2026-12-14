@@ -7,3 +7,4 @@ tags.behavior: Поведение
 tags.bugfixes: Исправления
 cat_unit_controls: Управление войсками
 cat_unit_orders: Приказы и цели войск
+alt_engines: Alt-click on your own siege engines also just moves (no manning or leaving them)

@@ -27,5 +27,13 @@ options:
   - '{{qol}}'
   - '{{cat_unit_controls}}'
   header: '{{alt}}'
+  children:
+  - url: attack-move.stacking.engines
+    name: attack-move-stacking-engines
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: true
+    header: '{{alt_engines}}'
 meta:
   version: 1.0.0

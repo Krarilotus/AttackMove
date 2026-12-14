@@ -18,6 +18,8 @@
      of the player under the cursor and, if there is one, the click selects it, and
      getUnitInHitBox(1) for an enemy, which turns the click into an attack order. While Alt is
      held (the game's own modifier state) both questions get "none", so the click is a move.
+     The same goes for getUnitInHitBox(2), your own siege engine under the cursor, which would
+     otherwise man the engine (engineers selected) or put its crew out (the engine selected).
 
   Every address is found by pattern scan or read out of the instruction that uses it, so the
   module runs on Stronghold Crusader.exe and Stronghold_Crusader_Extreme.exe alike.
@@ -27,7 +29,7 @@ local MODULE_NAME = "attack-move"
 
 local DEFAULTS = {
   waypoints = { always = false, continue_move = false },
-  stacking = { alt = false },
+  stacking = { alt = false, engines = true },
 }
 
 -- How long after a route was ordered it still counts as "ordered, not started yet", in game
@@ -88,6 +90,9 @@ local ENEMY_SITES = {
   { pattern = "6A 04 6A 04 B9 ? ? ? ? E8 ? ? ? ? 6A 01 B9 ? ? ? ? E8 ? ? ? ? 8B D8 85 DB 0F 84", call = 0x15 },
   { pattern = "6A 01 B9 ? ? ? ? E8 ? ? ? ? 8B F8 85 FF 74 ? 57 E8", call = 0x07 },
 }
+-- Where the cursor looks for your own siege engine under it: getUnitInHitBox(2). A hit turns the
+-- click into "man the engine" (engineers selected) or "leave the engine" (the engine selected).
+local ENGINE_SITE = { pattern = "6A 02 B9 ? ? ? ? E8 ? ? ? ? 8B F0 85 F6", call = 0x07 }
 local CLICK_SELECTION_COUNT = { 0x42, { 0x39, 0x3D } }   -- cmp [UnitsState.totalUnitsInSelection], edi
 
 ---------------------------------------------------------------------------------------
@@ -328,7 +333,7 @@ local function patchWaypoints(shift, continueMove, ticks)
   jumpTo(normalMove, record, NORMAL_MOVE_HOOK_SIZE)
 end
 
-local function patchAltStacking(shift)
+local function patchAltStacking(shift, engines)
   local hover = scan(AOB_HOVER_UNIT, "where the cursor looks for your troops")
   local click = scan(AOB_CLICK_UNIT, "where a click selects your troops")
   local getUnit = readCallTarget(hover, UNIT_CALL, "the unit search")
@@ -349,10 +354,19 @@ local function patchAltStacking(shift)
     end
     sites[#sites + 1] = site
   end
+  local found, engine = pcall(core.AOBScan, ENGINE_SITE.pattern)
+  if not engines then
+    -- setting off: siege engines keep the game's own click
+  elseif found and readCallTarget(engine + ENGINE_SITE.call, 0, "the siege engine search") == getUnit then
+    sites[#sites + 1] = engine + ENGINE_SITE.call
+  else
+    log(WARNING, MODULE_NAME .. ": Alt + click on your own siege engines still mans or leaves them "
+      .. "(the siege engine search was not found)")
+  end
   for _, site in ipairs(sites) do
     core.writeCode(site, { 0xE8, core.itob(core.getRelativeAddress(site, stub, -5)) })
   end
-  log(INFO, MODULE_NAME .. ": Alt + click moves onto your own troops and into enemies")
+  log(INFO, MODULE_NAME .. ": Alt + click moves onto your own troops, siege engines and into enemies")
 end
 
 local function enable(self, config)
@@ -387,7 +401,7 @@ local function enable(self, config)
     install("Attack-move waypoints", patchWaypoints, shift, setting(config, "waypoints", "continue_move"), ticks)
   end
   if alt then
-    install("Alt stacking", patchAltStacking, shift)
+    install("Alt stacking", patchAltStacking, shift, setting(config, "stacking", "engines"))
   end
 end
 
