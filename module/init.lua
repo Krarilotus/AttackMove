@@ -29,7 +29,7 @@ local MODULE_NAME = "attack-move"
 
 local DEFAULTS = {
   waypoints = { always = false, continue_move = false },
-  stacking = { alt = false, engines = true },
+  stacking = { alt = false, engines = false },
 }
 
 -- How long after a route was ordered it still counts as "ordered, not started yet", in game
@@ -354,14 +354,14 @@ local function patchAltStacking(shift, engines)
     end
     sites[#sites + 1] = site
   end
-  local found, engine = pcall(core.AOBScan, ENGINE_SITE.pattern)
-  if not engines then
-    -- setting off: siege engines keep the game's own click
-  elseif found and readCallTarget(engine + ENGINE_SITE.call, 0, "the siege engine search") == getUnit then
-    sites[#sites + 1] = engine + ENGINE_SITE.call
-  else
-    log(WARNING, MODULE_NAME .. ": Alt + click on your own siege engines still mans or leaves them "
-      .. "(the siege engine search was not found)")
+  if engines then
+    local found, engine = pcall(core.AOBScan, ENGINE_SITE.pattern)
+    if found and readCallTarget(engine + ENGINE_SITE.call, 0, "the siege engine search") == getUnit then
+      sites[#sites + 1] = engine + ENGINE_SITE.call
+    else
+      log(ERROR, MODULE_NAME .. ": Alt + click on your own siege engines still mans or leaves them "
+        .. "(the siege engine search was not found)")
+    end
   end
   for _, site in ipairs(sites) do
     core.writeCode(site, { 0xE8, core.itob(core.getRelativeAddress(site, stub, -5)) })

@@ -15,4 +15,7 @@ config-sparse:
           alt:
             contents:
               suggested-value: true
+          engines:
+            contents:
+              suggested-value: true
   plugins: {}

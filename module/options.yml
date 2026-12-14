@@ -33,7 +33,7 @@ options:
     display: UCP2Switch
     contents:
       type: boolean
-      value: true
+      value: false
     header: '{{alt_engines}}'
 meta:
   version: 1.0.0
